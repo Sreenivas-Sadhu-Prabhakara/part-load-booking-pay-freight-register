@@ -388,3 +388,27 @@ func TestCSVCarriesTheLayoutNoticeAndNeutralisesFormulas(t *testing.T) {
 		t.Fatalf("register csv:\n%s", buf.String())
 	}
 }
+
+// A correction made after the truck left changes the sheet's figures; the
+// sheet must say so and show what it read at dispatch, or it no longer
+// matches the paper challan that travelled with the truck.
+func TestACorrectionAfterDispatchIsMarkedOnTheLoadingSheet(t *testing.T) {
+	b := newBook(t)
+	early := b.ok(Entry{Kind: KindBook, On: "2026-12-10", Booking: bk(ModeToPay, 300000, 20, "NGP")}).CN
+	other := b.ok(Entry{Kind: KindBook, On: "2026-12-10", Booking: bk(ModePaid, 50000, 2, "NGP")}).CN
+	b.ok(Entry{Kind: KindCorrect, On: "2026-12-10", CN: early, Booking: bk(ModeToPay, 300000, 21, "NGP"), Note: "recounted before loading"})
+	trip := b.ok(Entry{Kind: KindTrip, On: "2026-12-10", TripInfo: &TripInfo{From: "PUN", To: "NGP", Vehicle: "MH12AB1234"}}).Trip
+	b.ok(Entry{Kind: KindLoad, On: "2026-12-10", Trip: trip, CN: early})
+	b.ok(Entry{Kind: KindLoad, On: "2026-12-10", Trip: trip, CN: other})
+	b.ok(Entry{Kind: KindDispatch, On: "2026-12-11", Trip: trip})
+	if sh, _ := b.state().Sheet(trip); sh.CorrectedRows != 0 || sh.Rows[0].AtDispatch != nil {
+		t.Fatalf("a correction made before dispatch was marked: %+v", sh.Rows[0])
+	}
+	b.ok(Entry{Kind: KindCorrect, On: "2026-12-12", CN: early, Booking: bk(ModeToPay, 360000, 24, "NGP"), Note: "bilty says 24"})
+	sh, _ := b.state().Sheet(trip)
+	r := sh.Rows[0]
+	if sh.Articles != 26 || sh.ToPayP != 360000 || sh.CorrectedRows != 1 || r.AtDispatch == nil ||
+		r.AtDispatch.Articles != 21 || r.AtDispatch.FreightP != 300000 || sh.Rows[1].AtDispatch != nil {
+		t.Fatalf("sheet %+v row %+v", sh, r)
+	}
+}

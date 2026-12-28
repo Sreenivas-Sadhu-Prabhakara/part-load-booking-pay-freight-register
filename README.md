@@ -18,7 +18,9 @@ free open-source tools for micro and small businesses.
   branch by the tool and cannot be typed.
 - **Builds the loading sheet** for a trip (`PUN/T0001`: vehicle, driver, route).
   Only consignments in the booking godown for the same route can be loaded; a
-  consignment can be on one open trip only. Dispatch fixes the sheet. The sheet
+  consignment can be on one open trip only. Dispatch fixes which consignments
+  are on the sheet; a booking corrected after dispatch shows its corrected
+  particulars there, marked with what the sheet read when the truck left. The sheet
   totals articles, weight, to-pay freight to collect at the destination and paid
   freight, and prints.
 - **Arrival**: the destination branch counts each consignment's articles off the

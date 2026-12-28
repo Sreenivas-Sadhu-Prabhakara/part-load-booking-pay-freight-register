@@ -141,3 +141,17 @@ func TestExportIsRefusedFromABrokenBook(t *testing.T) {
 	}
 	c2.refused(`{"kind":"branch","on":"2026-12-01","branch":{"code":"NGP","name":"Nagpur"}}`, "integrity check")
 }
+
+// The arrival screen must not fill each count in with the booked number: one
+// click would then record a full arrival nobody counted, and a shortage would
+// read as all clear. The server already refuses a missing count.
+func TestArrivalCountsStartEmptyInTheInterface(t *testing.T) {
+	raw, err := os.ReadFile(filepath.Join("web", "assets", "app.js"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	js := string(raw)
+	if strings.Contains(js, "inp.value = r.articles") || !strings.Contains(js, "for every consignment, 0 if none came off the truck") {
+		t.Fatal("the counted-in boxes are filled in with the booked count, or an empty one is not refused")
+	}
+}

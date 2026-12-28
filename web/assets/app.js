@@ -371,9 +371,11 @@
         ["To collect at " + t.info.to, rupees(s.toPayP), "amber"], ["Paid at booking", rupees(s.paidP)]];
       if (arrived) items.push(["Counted in", s.received + " of " + s.articles, s.shortRows ? "red" : "green"]);
       box.appendChild(counts(items));
+      if (s.correctedRows) box.appendChild(el("p", "warnline", s.correctedRows + " consignment(s) on this sheet were corrected after the truck left. The sheet shows the corrected particulars; the paper challan shows what is written under \"At dispatch\"."));
       var rows = s.rows.map(function (r) {
         var tr = el("tr");
-        td(tr, "Booking", stack([r.cn, r.lrNo ? "LR " + r.lrNo : ""]), "mono");
+        var was = r.atDispatch ? "Corrected after dispatch. At dispatch: " + r.atDispatch.articles + " articles, " + kg(r.atDispatch.weightG) + ", " + rupees(r.atDispatch.freightP) + (r.atDispatch.consignee !== r.consignee ? ", to " + r.atDispatch.consignee : "") : "";
+        td(tr, "Booking", stack([r.cn, r.lrNo ? "LR " + r.lrNo : "", was]), "mono");
         td(tr, "Parties", stack([r.consignor, "to " + r.consignee]));
         td(tr, "Goods", stack([r.goods || "–", r.packing]));
         td(tr, "Articles", String(r.articles), "num");
@@ -387,7 +389,7 @@
           td(tr, "", u);
         }
         if (s.status === "in-transit") {
-          var inp = el("input", "count-in"); inp.type = "number"; inp.min = 0; inp.max = r.articles; inp.value = r.articles;
+          var inp = el("input", "count-in"); inp.type = "number"; inp.min = 0; inp.max = r.articles; inp.placeholder = "of " + r.articles; // empty: a count is typed, never assumed
           inp.setAttribute("data-cn", r.cn); inp.setAttribute("aria-label", "Articles of " + r.cn + " counted in");
           td(tr, "Counted in", inp);
         }
@@ -434,19 +436,21 @@
       acts.appendChild(el("h3", "sub", "Dispatch"));
       var on = dateField(acts, "dispatch-on", "Truck left on");
       var row = el("div", "btnrow"), go = el("button", "btn primary", "Dispatch: fix this loading sheet"); go.type = "button";
-      go.addEventListener("click", function () { post({ kind: "dispatch", trip: t.no, on: on.value }, function () { return t.no + " dispatched. Its loading sheet can no longer change."; }); });
+      go.addEventListener("click", function () { post({ kind: "dispatch", trip: t.no, on: on.value }, function () { return t.no + " dispatched. Nothing can now be loaded onto it or taken off it."; }); });
       row.appendChild(go); acts.appendChild(row);
     }
   }
 
   function tripArriveActions(acts, t) {
     acts.appendChild(el("h3", "sub", "Arrival at " + t.info.to));
-    acts.appendChild(el("p", "hint", "Count the articles of each consignment as they come off the truck and correct the numbers in the table above. A shortfall is named on the sheet and in the registers."));
+    acts.appendChild(el("p", "hint", "Count the articles of each consignment as they come off the truck and type each count in the table above. A shortfall is named on the sheet and in the registers."));
     var on = dateField(acts, "arrive-on", "Arrived on");
     var row = el("div", "btnrow"), go = el("button", "btn primary", "Record the arrival"); go.type = "button";
     go.addEventListener("click", function () {
-      var received = Array.prototype.map.call(document.querySelectorAll("#sheet input.count-in"), function (i) {
-        return { cn: i.getAttribute("data-cn"), articles: i.value === "" ? -1 : parseInt(i.value, 10) };
+      var inputs = document.querySelectorAll("#sheet input.count-in");
+      if (Array.prototype.some.call(inputs, function (i) { return i.value === ""; })) { fail(new Error("Type the number of articles counted in for every consignment, 0 if none came off the truck.")); return; }
+      var received = Array.prototype.map.call(inputs, function (i) {
+        return { cn: i.getAttribute("data-cn"), articles: parseInt(i.value, 10) };
       });
       post({ kind: "arrive", trip: t.no, on: on.value, received: received }, function () { return t.no + " arrived. Its consignments are now in the " + t.info.to + " godown."; });
     });

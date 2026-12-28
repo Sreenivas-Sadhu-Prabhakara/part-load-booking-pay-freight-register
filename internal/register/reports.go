@@ -280,6 +280,9 @@ type SheetRow struct {
 	PaidP     int64  `json:"paidP"`
 	Received  *int   `json:"received"` // nil until the truck arrives
 	Short     int    `json:"short"`
+	// AtDispatch is the booking as it stood when the truck left, given only
+	// when a correction since then changed it: the paper challan reads this.
+	AtDispatch *Booking `json:"atDispatch,omitempty"`
 }
 
 // LoadingSheet is the trip challan: what is on one truck, and what the
@@ -296,6 +299,8 @@ type LoadingSheet struct {
 	PaidP     int64      `json:"paidP"`
 	Received  int        `json:"received"`
 	ShortRows int        `json:"shortRows"`
+	// CorrectedRows counts consignments corrected after dispatch.
+	CorrectedRows int `json:"correctedRows"`
 }
 
 // Sheet builds the loading sheet for a trip.
@@ -321,6 +326,11 @@ func (s *State) Sheet(no string) (LoadingSheet, bool) {
 			row.ToPayP = b.FreightP
 		} else {
 			row.PaidP = b.FreightP
+		}
+		if c.atDispatch != nil && *c.atDispatch != b {
+			snap := *c.atDispatch
+			row.AtDispatch = &snap
+			out.CorrectedRows++
 		}
 		if t.ArrivedOn != "" {
 			n := c.Received

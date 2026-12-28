@@ -26,7 +26,7 @@ const (
 	KindTrip     = "trip"     // a truck trip is opened between two branches
 	KindLoad     = "load"     // a consignment is put on an open trip's loading sheet
 	KindUnload   = "unload"   // taken back off a trip that has not left
-	KindDispatch = "dispatch" // the truck leaves; the loading sheet is fixed
+	KindDispatch = "dispatch" // the truck leaves; nothing more is loaded or taken off
 	KindArrive   = "arrive"   // the truck reaches the destination branch; articles counted in
 	KindDeliver  = "deliver"  // the consignee takes delivery at the destination branch
 	KindCollect  = "collect"  // to-pay freight is collected at the destination branch

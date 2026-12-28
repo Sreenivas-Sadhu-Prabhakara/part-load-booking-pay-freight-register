@@ -67,6 +67,9 @@ type Consignment struct {
 	// lastOn is the latest event date touching this consignment, so a later
 	// event can never be dated before an earlier one.
 	lastOn string
+	// atDispatch is the booking as it stood when its truck left, so the
+	// loading sheet can show what a later correction changed.
+	atDispatch *Booking
 }
 
 // DueP is the to-pay freight the destination branch must collect: the whole
@@ -537,6 +540,8 @@ func (s *State) applyDispatch(e *Entry) error {
 	for _, cn := range t.CNs {
 		c := s.cons[cn]
 		c.Status, c.DispatchedOn, c.lastOn = StatusInTransit, e.On, e.On
+		snap := c.Booking
+		c.atDispatch = &snap
 	}
 	return nil
 }
