@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>Part-Load Booking &amp; To-Pay Freight Register · Open MSME</title>
+<meta name="description" content="A free, offline, single-binary register for part-load booking offices in India: book consignments paid or to-pay, build each truck's loading sheet, count goods in at the destination branch, and see branch by branch which to-pay freight is still uncollected.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> To-Pay Register <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Logistics · India · part-load and parcel booking offices</p>
+    <h1>Part-load booking and to-pay freight register</h1>
+    <p class="lede">A part-load office lives on three books: what was booked, what went on which truck, and what to-pay freight the destination branch still has to collect. This tool keeps all three as one append-only record on your own machine and works every total out from it.</p>
+    <div class="who">
+      <span class="pill">Part-load / LTL booking offices, parcel booking agents</span>
+      <span class="pill reg">Carriage by Road Act, 2007 · ss. 8–10</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+    <div class="featgrid">
+      <div class="feat"><h3>Books each consignment</h3><p>Booking branch and destination branch, consignor and consignee, goods, articles, weight to the gram, and the freight as paid at booking or to pay at the destination, in whole paise. The booking number is allocated branch by branch and cannot be typed.</p></div>
+      <div class="feat"><h3>Builds the loading sheet</h3><p>Open a trip for a vehicle between two branches and load the consignments waiting in the godown for that route. The sheet totals articles, weight, the to-pay freight the destination must collect and the paid freight. Dispatch fixes it.</p></div>
+      <div class="feat"><h3>Counts goods in</h3><p>When the truck arrives, the destination branch types the articles of each consignment as they come off. A shortfall is named on the sheet, on the consignment and in every register it appears in.</p></div>
+      <div class="feat"><h3>Tracks to-pay collection</h3><p>Collections are recorded against each consignment and can never exceed what is due. Goods cannot be delivered while freight is owed unless someone ticks "release on credit" and writes down why. They then stay on the outstanding register, at the top.</p></div>
+      <div class="feat"><h3>Branch-wise register</h3><p>For any branch and period: the bookings it made, the paid freight it took at the counter, the to-pay freight it raised for others to collect, the to-pay freight it collected as a destination, and what is still due there today.</p></div>
+      <div class="feat"><h3>Nothing is overwritten</h3><p>A correction is a new entry that supersedes the booking and is marked wherever it shows. Every entry is chained with SHA-256 to the one before it, and the tool names the first entry that no longer matches if the file is edited.</p></div>
+    </div>
+
+    <h2>Who it's for</h2>
+    <p>Part-load and LTL transport booking offices and parcel booking agents in India that move goods godown to godown, booking at one branch and delivering at another, and that need to know whether the far branch actually collected the to-pay freight and delivered the goods.</p>
+
+    <h2>A worked example (made up)</h2>
+    <p>The names and numbers below are invented to show the arithmetic. Do not copy them.</p>
+    <p>Two branches, PUN Pune and NGP Nagpur. Three bookings at Pune for Nagpur:</p>
+    <ul>
+      <li>PUN/0001: 12 cartons, 486.5 kg, <strong>to pay ₹4,865.00</strong></li>
+      <li>PUN/0002: 5 cartons, 132.25 kg, <strong>paid ₹1,850.50</strong></li>
+      <li>PUN/0003: 8 bags, 400 kg, <strong>to pay ₹3,200.00</strong></li>
+    </ul>
+    <p>All three go on trip PUN/T0001. The loading sheet reads 12 + 5 + 8 = <strong>25 articles</strong>, 486.5 + 132.25 + 400 = <strong>1,018.75 kg</strong>, <strong>₹8,065.00</strong> to collect at Nagpur (4,865 + 3,200) and <strong>₹1,850.50</strong> paid at booking.</p>
+    <p>At Nagpur only 7 of PUN/0003's 8 bags come off: the sheet says <strong>24 of 25 counted in</strong>, and PUN/0003 carries "Arrived short: 7 of 8". The consignee of PUN/0001 pays ₹3,000 and is given the goods on credit for the rest. The outstanding register shows <strong>₹1,865.00</strong> (4,865 − 3,000) under "Delivered, freight still owed", with the reason typed. PUN/0003 is collected in full, ₹3,200. Nagpur's register for the period shows <strong>₹6,200.00</strong> collected (3,000 + 3,200) and ₹1,865.00 due there today.</p>
+    <p>Later the freight on PUN/0003 is found to have been ₹3,000. The correction is recorded with its reason. PUN/0003 moves to "Collected more than is now due" at <strong>−₹200.00</strong>, and the ₹1,865.00 owed on PUN/0001 is not reduced by it.</p>
+
+    <h2>The rules behind it</h2>
+    <p>The <strong>Carriage by Road Act, 2007</strong> is the law of common carriers by road in India. Three of its sections frame what this register records, though the tool does not reproduce or apply them:</p>
+    <ul>
+      <li><strong>Section 8</strong>: the consignor executes a goods forwarding note, declaring the value of the consignment and whether the goods are dangerous. This tool records the declared value if one is given.</li>
+      <li><strong>Section 9</strong>: the carrier issues a goods receipt, in triplicate, which is prima facie evidence of the weight and number of packages stated in it. This tool keeps a field for that number (LR / bilty) and does not print the receipt.</li>
+      <li><strong>Section 10</strong>: the carrier's liability for loss or damage is limited to an amount prescribed by rules, having regard to value, freight and nature of the goods. This tool does not compute that limit. Check the current rules.</li>
+    </ul>
+    <p>The loading sheet, the registers and the CSV files are <strong>this tool's own working layouts</strong>, not forms prescribed under the Act or its rules.</p>
+
+    <h2>Install and run</h2>
+<pre tabindex="0"><code>git clone https://github.com/sreenivas-sadhu-prabhakara/part-load-booking-pay-freight-register.git
+cd part-load-booking-pay-freight-register
+go build -o part-load-register .
+./part-load-register            # then open http://127.0.0.1:8080
+./part-load-register -addr 127.0.0.1:9000 -data /path/to/book.json</code></pre>
+    <p>Go 1.25 or later, standard library only. It listens on the loopback address and makes no outbound connection.</p>
+
+    <h2>What it does not do</h2>
+    <ul>
+      <li>It does not print the goods receipt or consignment note. The <a href="https://sreenivas-sadhu-prabhakara.github.io/digital-consignment-note-bilty-lr/">Digital Consignment Note (Bilty/LR)</a> tool does that.</li>
+      <li>It does not work out GST on freight, raise an e-way bill or check axle loads.</li>
+      <li>A consignment travels whole on one truck. Splitting one booking across two trucks, transhipment through a third branch, and "to be billed" freight are not handled.</li>
+      <li>Refunds of paid freight on a cancelled booking are not tracked.</li>
+      <li>The book lives on one machine. Branches on other computers do not sync.</li>
+    </ul>
+
+    <div class="note">Part of <a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">Open MSME</a>, free open-source tools for micro and small businesses. MIT licensed.</div>
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span>No network access. No accounts.</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>

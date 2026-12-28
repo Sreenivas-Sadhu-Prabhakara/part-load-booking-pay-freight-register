@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>Part-Load Booking &amp; To-Pay Freight Register · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> To-Pay Register <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Logistics · India · part-load and parcel booking offices</p>
+    <h1>Part-load booking, truck loading sheets and the to-pay freight each branch still has to collect</h1>
+    <p class="lede">Book each consignment paid or to-pay, put it on a truck's loading sheet, count it in at the destination branch, and see which to-pay freight is still uncollected, including goods handed over before the money was taken.</p>
+    <div class="who">
+      <span class="pill">Part-load / LTL booking offices, parcel booking agents</span>
+      <span class="pill reg">Carriage by Road Act, 2007 · ss. 8–10</span>
+      <span class="pill">Runs on your machine</span>
+    </div>
+  </section>
+
+  <p class="note">One book on this computer: arrivals and collections at a distant branch are entered here from that branch's slips. Nothing syncs between machines.</p>
+
+  <div class="banner" id="health" role="alert" hidden></div>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="book" aria-pressed="true">Book</button>
+    <button type="button" data-tab="cons" aria-pressed="false">Consignments</button>
+    <button type="button" data-tab="trips" aria-pressed="false">Trips &amp; loading sheets</button>
+    <button type="button" data-tab="out" aria-pressed="false">To-pay outstanding</button>
+    <button type="button" data-tab="reg" aria-pressed="false">Branch register</button>
+    <button type="button" data-tab="data" aria-pressed="false">Branches &amp; book</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── book ───────── -->
+  <section class="card panel" id="panel-book">
+    <h2>Book a consignment</h2>
+    <p class="empty" id="book-nobranch" hidden>Add at least two branches under <strong>Branches &amp; book</strong> first: every booking goes from one branch to another.</p>
+    <form id="book-form" autocomplete="off">
+      <div class="row2">
+        <div class="field"><label for="b-origin">Booked at</label><select id="b-origin" required></select></div>
+        <div class="field"><label for="b-dest">Deliver at branch</label><select id="b-dest" required></select></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="b-on">Booking date <span class="hint">the date on the bilty</span></label><div class="inp"><input type="date" id="b-on" required></div></div>
+        <div class="field"><label for="b-lr">LR / bilty number <span class="hint">optional, from your book</span></label><div class="inp"><input type="text" id="b-lr" maxlength="40" placeholder="e.g. 004512"></div></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="b-consignor">Consignor <span class="hint">who sends</span></label><div class="inp"><input type="text" id="b-consignor" required maxlength="120" placeholder="sender's name"></div></div>
+        <div class="field"><label for="b-consignee">Consignee <span class="hint">who receives and, if to-pay, pays</span></label><div class="inp"><input type="text" id="b-consignee" required maxlength="120" placeholder="receiver's name"></div></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="b-goods">Said to contain</label><div class="inp"><input type="text" id="b-goods" maxlength="120" placeholder="description of goods"></div></div>
+        <div class="field"><label for="b-packing">Packing</label><div class="inp"><input type="text" id="b-packing" maxlength="40" placeholder="bags, cartons, bundles"></div></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label for="b-articles">Articles</label><div class="inp"><input type="number" id="b-articles" min="1" max="100000" step="1" required></div></div>
+        <div class="field"><label for="b-weight">Weight</label><div class="inp has-suf"><input type="text" id="b-weight" inputmode="decimal" required placeholder="0.000"><span class="suf">kg</span></div></div>
+        <div class="field"><label for="b-mode">Freight is</label>
+          <select id="b-mode" required>
+            <option value="">Choose…</option>
+            <option value="paid">Paid at booking</option>
+            <option value="topay">To pay at destination</option>
+          </select></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="b-freight">Freight, all charges</label><div class="inp has-pre"><span class="pre">₹</span><input type="text" id="b-freight" inputmode="decimal" required placeholder="0.00"></div></div>
+        <div class="field"><label for="b-declared">Value declared by the consignor <span class="hint">optional</span></label><div class="inp has-pre"><span class="pre">₹</span><input type="text" id="b-declared" inputmode="decimal" placeholder="0.00"></div></div>
+      </div>
+      <p class="note">Amounts take commas only as thousands separators (1,00,000 or 100,000) and a point for paise. The booking number is given by this register, branch by branch, and cannot be typed.</p>
+      <div class="btnrow"><button class="btn primary" type="submit">Book it</button><button class="btn ghost" type="reset">Clear</button></div>
+    </form>
+  </section>
+
+  <!-- ───────── consignments ───────── -->
+  <section class="card panel" id="panel-cons" hidden>
+    <h2>Consignments</h2>
+    <div class="row3">
+      <div class="field"><label for="c-branch">Branch <span class="hint">booked at or delivering</span></label><select id="c-branch"></select></div>
+      <div class="field"><label for="c-status">Status</label>
+        <select id="c-status">
+          <option value="">Every status</option>
+          <option value="booked">In booking godown</option>
+          <option value="loaded">Loaded, truck not left</option>
+          <option value="in-transit">In transit</option>
+          <option value="arrived">At destination godown</option>
+          <option value="delivered">Delivered</option>
+          <option value="cancelled">Cancelled</option>
+        </select></div>
+      <div class="field"><label for="c-find">Find</label><div class="inp"><input type="text" id="c-find" placeholder="number, LR, party"></div></div>
+    </div>
+    <div class="tablewrap" tabindex="0">
+      <table class="breakdown stack" id="c-table">
+        <thead><tr><th>Booking</th><th>Route</th><th>Parties</th><th class="num">Articles</th><th>Status</th><th class="num">Freight</th><th class="num">To collect</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="c-empty" hidden></p>
+
+    <div id="detail" class="detail" hidden>
+      <h3 class="sub" id="d-title"></h3>
+      <div id="d-facts"></div>
+      <div id="d-history"></div>
+      <div class="actions" id="d-actions">
+        <form id="f-collect" class="act" hidden autocomplete="off">
+          <h4>Collect to-pay freight</h4>
+          <div class="row3">
+            <div class="field"><label for="col-on">Collected on</label><div class="inp"><input type="date" id="col-on" required></div></div>
+            <div class="field"><label for="col-amount">Amount</label><div class="inp has-pre"><span class="pre">₹</span><input type="text" id="col-amount" inputmode="decimal" required></div></div>
+            <div class="field"><label for="col-note">Receipt or note <span class="hint">optional</span></label><div class="inp"><input type="text" id="col-note" maxlength="120"></div></div>
+          </div>
+          <div class="btnrow"><button class="btn primary" type="submit">Record the collection</button></div>
+        </form>
+        <form id="f-deliver" class="act" hidden autocomplete="off">
+          <h4>Deliver</h4>
+          <div class="row3">
+            <div class="field"><label for="del-on">Delivered on</label><div class="inp"><input type="date" id="del-on" required></div></div>
+            <div class="field"><label for="del-articles">Articles handed over</label><div class="inp"><input type="number" id="del-articles" min="1" step="1" required></div></div>
+            <div class="field"><label for="del-receiver">Taken by</label><div class="inp"><input type="text" id="del-receiver" required maxlength="80"></div></div>
+          </div>
+          <div id="del-credit" hidden>
+            <p class="warnline" id="del-owed"></p>
+            <div class="toggles"><label for="del-release"><input type="checkbox" id="del-release"> Release on credit: the goods go now and the freight stays owed</label></div>
+            <div class="field"><label for="del-note">Why, and who agreed</label><div class="inp"><input type="text" id="del-note" maxlength="160"></div></div>
+          </div>
+          <div class="btnrow"><button class="btn primary" type="submit">Record the delivery</button></div>
+        </form>
+        <form id="f-correct" class="act" hidden autocomplete="off">
+          <h4>Correct this booking</h4>
+          <p class="hint">A correction is a new entry. The original stays in the book, and the booking is marked as corrected wherever it appears.</p>
+          <div class="row2">
+            <div class="field"><label for="cor-dest">Deliver at branch</label><select id="cor-dest"></select></div>
+            <div class="field"><label for="cor-mode">Freight is</label>
+              <select id="cor-mode"><option value="paid">Paid at booking</option><option value="topay">To pay at destination</option></select></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label for="cor-consignor">Consignor</label><div class="inp"><input type="text" id="cor-consignor" maxlength="120"></div></div>
+            <div class="field"><label for="cor-consignee">Consignee</label><div class="inp"><input type="text" id="cor-consignee" maxlength="120"></div></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label for="cor-goods">Said to contain</label><div class="inp"><input type="text" id="cor-goods" maxlength="120"></div></div>
+            <div class="field"><label for="cor-lr">LR / bilty number</label><div class="inp"><input type="text" id="cor-lr" maxlength="40"></div></div>
+          </div>
+          <div class="row3">
+            <div class="field"><label for="cor-articles">Articles</label><div class="inp"><input type="number" id="cor-articles" min="1" step="1"></div></div>
+            <div class="field"><label for="cor-weight">Weight</label><div class="inp has-suf"><input type="text" id="cor-weight" inputmode="decimal"><span class="suf">kg</span></div></div>
+            <div class="field"><label for="cor-freight">Freight</label><div class="inp has-pre"><span class="pre">₹</span><input type="text" id="cor-freight" inputmode="decimal"></div></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label for="cor-on">Corrected on</label><div class="inp"><input type="date" id="cor-on" required></div></div>
+            <div class="field"><label for="cor-note">Reason</label><div class="inp"><input type="text" id="cor-note" required maxlength="160"></div></div>
+          </div>
+          <div class="btnrow"><button class="btn primary" type="submit">Record the correction</button></div>
+        </form>
+        <form id="f-cancel" class="act" hidden autocomplete="off">
+          <h4>Cancel this booking</h4>
+          <div class="row2">
+            <div class="field"><label for="can-on">Cancelled on</label><div class="inp"><input type="date" id="can-on" required></div></div>
+            <div class="field"><label for="can-note">Reason</label><div class="inp"><input type="text" id="can-note" required maxlength="160"></div></div>
+          </div>
+          <p class="note">A cancelled booking keeps its number and drops out of the freight totals. This register does not track refunds of paid freight.</p>
+          <div class="btnrow"><button class="btn ghost danger" type="submit">Cancel the booking</button></div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────── trips ───────── -->
+  <section class="card panel" id="panel-trips" hidden>
+    <h2>Trips and loading sheets</h2>
+    <form id="trip-form" autocomplete="off">
+      <h3 class="sub">Open a trip</h3>
+      <div class="row3">
+        <div class="field"><label for="t-from">Loading at</label><select id="t-from"></select></div>
+        <div class="field"><label for="t-to">Going to</label><select id="t-to"></select></div>
+        <div class="field"><label for="t-on">Date</label><div class="inp"><input type="date" id="t-on" required></div></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="t-vehicle">Vehicle number</label><div class="inp"><input type="text" id="t-vehicle" required maxlength="20" placeholder="registration number"></div></div>
+        <div class="field"><label for="t-driver">Driver <span class="hint">optional</span></label><div class="inp"><input type="text" id="t-driver" maxlength="80"></div></div>
+      </div>
+      <div class="btnrow"><button class="btn primary" type="submit">Open the trip</button></div>
+    </form>
+
+    <h3 class="sub">Loading sheet</h3>
+    <div class="field"><label for="t-pick">Trip</label><select id="t-pick"></select></div>
+    <div id="sheet"></div>
+    <div id="sheet-actions"></div>
+  </section>
+
+  <!-- ───────── outstanding ───────── -->
+  <section class="card panel" id="panel-out" hidden>
+    <h2>To-pay freight not yet collected</h2>
+    <div class="row2">
+      <div class="field"><label for="o-branch">Destination branch</label><select id="o-branch"></select></div>
+      <div class="btnrow end"><a class="btn ghost" id="o-csv" href="api/outstanding.csv">Download CSV</a><button class="btn ghost" type="button" id="o-print">Print</button></div>
+    </div>
+    <div id="o-body"></div>
+  </section>
+
+  <!-- ───────── branch register ───────── -->
+  <section class="card panel" id="panel-reg" hidden>
+    <h2>Branch-wise booking register</h2>
+    <div class="row3">
+      <div class="field"><label for="r-branch">Branch</label><select id="r-branch"></select></div>
+      <div class="field"><label for="r-from">Booked from</label><div class="inp"><input type="date" id="r-from"></div></div>
+      <div class="field"><label for="r-to">to</label><div class="inp"><input type="date" id="r-to"></div></div>
+    </div>
+    <div class="btnrow"><button class="btn primary" type="button" id="r-run">Show the register</button><a class="btn ghost" id="r-csv" href="api/register.csv">Download CSV</a><button class="btn ghost" type="button" id="r-print">Print</button></div>
+    <div id="r-body"></div>
+  </section>
+
+  <!-- ───────── data ───────── -->
+  <section class="card panel" id="panel-data" hidden>
+    <h2>Branches and the book</h2>
+    <form id="br-form" autocomplete="off">
+      <h3 class="sub">Add a branch</h3>
+      <div class="row3">
+        <div class="field"><label for="br-code">Code <span class="hint">2–6 capitals or digits</span></label><div class="inp"><input type="text" id="br-code" required maxlength="6" placeholder="ABC"></div></div>
+        <div class="field"><label for="br-name">Name</label><div class="inp"><input type="text" id="br-name" required maxlength="60" placeholder="town or godown"></div></div>
+        <div class="field"><label for="br-on">From</label><div class="inp"><input type="date" id="br-on" required></div></div>
+      </div>
+      <p class="note">Branches cannot be renamed or removed: past bookings are read against them. A name that differs only in case, spaces or punctuation from one already here is refused.</p>
+      <div class="btnrow"><button class="btn primary" type="submit">Add the branch</button></div>
+    </form>
+    <div id="br-list"></div>
+
+    <h3 class="sub">Integrity of the book</h3>
+    <div id="chain"></div>
+    <p class="hint">Every entry carries a SHA-256 hash of itself and of the entry before it. Changing, removing or reordering any entry in the data file breaks the chain at that entry, and this page names it. Anyone who can write the file can still replace the whole book with another consistent one, so keep a backup copy elsewhere.</p>
+
+    <h3 class="sub">Where your data lives</h3>
+    <p class="hint">One JSON file on this machine, readable only by your user account. Nothing is sent anywhere. Back it up by copying the file.</p>
+    <p class="warnline">One book, on one computer. A branch on another computer cannot record into this book and nothing here syncs between machines. Arrivals, deliveries and collections at a far branch must be entered here, from that branch's slips, by whoever keeps this book.</p>
+    <pre tabindex="0" id="data-file"></pre>
+
+    <h3 class="sub">The whole book, newest first</h3>
+    <div class="tablewrap" tabindex="0">
+      <table class="breakdown stack" id="log-table">
+        <thead><tr><th class="num">#</th><th>What</th><th>Event date</th><th>Recorded</th><th>Booking / trip</th><th>Detail</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <h3 class="sub">Related Open MSME tools</h3>
+    <p class="hint">This register does not print the consignment note itself, work out GST on freight or check axle loads. Plain-text addresses, to copy into your browser:</p>
+    <pre tabindex="0">Digital Consignment Note (Bilty/LR)
+  https://sreenivas-sadhu-prabhakara.github.io/digital-consignment-note-bilty-lr/
+Dispute-Proof ePOD (OTP + Photo + e-Sign)
+  https://sreenivas-sadhu-prabhakara.github.io/dispute-proof-epod-otp-photo/
+Axle-Load &amp; Overload Penalty Calculator
+  https://sreenivas-sadhu-prabhakara.github.io/axle-load-overload-penalty-calculator/
+E-Way Bill Bulk Generator &amp; Expiry Guard
+  https://sreenivas-sadhu-prabhakara.github.io/e-way-bill-bulk-generator-expiry/</pre>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span>No network access. No accounts. Your book stays on this machine.</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
